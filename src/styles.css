@@ -144,14 +144,19 @@ table.alerts tbody tr.selected { background: #e8efe9; }
 .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(460px, 100%); background: var(--surface-1); z-index: 100; box-shadow: -4px 0 24px rgba(0,0,0,.2); overflow-y: auto; }
 .drawer-inner { padding: 20px; }
 .drawer-head { display: flex; justify-content: space-between; align-items: center; }
-.drawer-head h2 { font-size: 18px; }
+.drawer-head { gap: 12px; }
+.drawer-head h2 { font-size: 18px; min-width: 0; overflow-wrap: anywhere; }
+.drawer-close { flex: none; }
 .drawer-close { font-size: 18px; background: none; border: 1px solid var(--border); border-radius: 6px; width: 36px; height: 36px; cursor: pointer; }
 .drawer-synthetic { background: var(--banner); color: #fff; font-weight: 700; font-size: 12px; padding: 4px 8px; border-radius: 4px; display: inline-block; letter-spacing: .05em; }
-.drawer dl { display: grid; gap: 4px 0; margin: 12px 0 0; }
+.drawer dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 0; margin: 12px 0 0; }
 .drawer dt { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); font-weight: 600; margin-top: 10px; }
-.drawer dd { margin: 0; font-size: 14px; }
-.drawer code { background: #f1f2ef; padding: 2px 5px; border-radius: 4px; font-size: 13px; }
-.drawer dd > code:only-child { display: block; white-space: pre; overflow-x: auto; padding: 8px; }
+.drawer dd { margin: 0; font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
+.drawer code { background: #f1f2ef; padding: 2px 5px; border-radius: 4px; font-size: 13px; overflow-wrap: anywhere; }
+/* Formula blocks keep their alignment and scroll sideways instead of overflowing */
+.drawer pre.formula { margin: 0; max-width: 100%; overflow-x: auto; background: #f1f2ef; border-radius: 4px; padding: 8px 10px; font-size: 13px; line-height: 1.45; white-space: pre; overflow-wrap: normal; }
+.drawer pre.formula code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.drawer pre.formula:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .drawer .value-big { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 90; }
 

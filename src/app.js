@@ -373,7 +373,7 @@
     $('drawer-title').textContent = title;
     $('drawer-body').innerHTML = `
       <dt>Value</dt><dd class="value-big">${esc(value)}</dd>
-      <dt>Formula</dt><dd><code>${esc(ind.formula)}</code></dd>
+      <dt>Formula</dt><dd><pre class="formula" tabindex="0" aria-label="Formula (scrolls horizontally)"><code>${esc(ind.formula)}</code></pre></dd>
       <dt>Filters applied</dt><dd>${filters.map(esc).join('<br>')}</dd>
       <dt>Indicator ID / version</dt><dd><code>${esc(ind.id)}</code> ${esc(ind.version)}</dd>
       <dt>Source dataset / version</dt><dd>${sourceLine(src)}${ind.source !== 'treeCover' && kind !== 'alerts90' ? `<br>${sourceLine(DATA.meta.sources.treeCover)} (denominator)` : ''}</dd>
