@@ -2,6 +2,8 @@
 
 > **SYNTHETIC DATA – ILLUSTRATIVE ONLY.** Every number, alert and shape in this repo is invented. "Demo PA Alpha" is fictitious, and its polygon is deliberately placed over open ocean so it can't be mistaken for a real place.
 
+**Live demo:** https://polarcbsengineering.github.io/WCS-Demo/
+
 A single-page, front-end-only demo built with HTML + JS, [MapLibre GL](https://maplibre.org/) and [Chart.js](https://www.chartjs.org/). It has no backend. The only external requests are for basemap style/tiles from OpenFreeMap, with map labels hidden.
 
 ## Run it
