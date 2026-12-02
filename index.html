@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Protected area forest loss monitor – SYNTHETIC DEMO</title>
+  <meta name="description" content="Front-end-only demo using synthetic data. Illustrative only.">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <div class="synthetic-banner" role="note" aria-label="Data warning">
+    <span aria-hidden="true">⚠</span> SYNTHETIC DATA – ILLUSTRATIVE ONLY
+  </div>
+
+  <header class="app-header">
+    <div class="title-block">
+      <h1>Protected area forest loss monitor</h1>
+      <p class="subtitle">Front-end demo · no backend · invented area</p>
+    </div>
+    <div class="header-controls">
+      <label class="field">
+        <span class="field-label">Protected area</span>
+        <select id="pa-select"></select>
+      </label>
+      <span class="version-badge" id="version-badge" title="Dataset version">Data —</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="filter-bar" aria-label="Filters">
+      <fieldset class="field year-range">
+        <legend class="field-label">Year range <output id="year-range-label">2001–2024</output></legend>
+        <div class="range-pair">
+          <label><span class="sr-only">From year</span><span aria-hidden="true">From</span>
+            <input type="range" id="year-from" min="2001" max="2024" step="1" value="2001"></label>
+          <label><span class="sr-only">To year (selected year)</span><span aria-hidden="true">To</span>
+            <input type="range" id="year-to" min="2001" max="2024" step="1" value="2024"></label>
+        </div>
+      </fieldset>
+      <label class="field">
+        <span class="field-label">Canopy threshold</span>
+        <select id="canopy">
+          <option value="10">≥ 10%</option>
+          <option value="15">≥ 15%</option>
+          <option value="20">≥ 20%</option>
+          <option value="25">≥ 25%</option>
+          <option value="30" selected>≥ 30%</option>
+          <option value="50">≥ 50%</option>
+          <option value="75">≥ 75%</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">Zone</span>
+        <select id="zone">
+          <option value="All">All zones</option>
+          <option value="Core">Core</option>
+          <option value="Buffer">Buffer</option>
+        </select>
+      </label>
+      <div class="field">
+        <span class="field-label" id="conf-label">Alert confidence</span>
+        <button type="button" class="toggle" id="conf-toggle" aria-pressed="false" aria-labelledby="conf-label conf-state">
+          <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+          <span id="conf-state">All confidence levels</span>
+        </button>
+      </div>
+      <button type="button" class="btn-secondary" id="reset">Reset filters</button>
+    </section>
+
+    <section class="kpis" aria-label="Key indicators (select a tile to see how it is calculated)">
+      <button type="button" class="kpi" data-kpi="cover2000">
+        <span class="kpi-label">Tree cover in 2000</span>
+        <span class="kpi-value" id="kpi-cover2000">—</span>
+        <span class="kpi-sub" id="kpi-cover2000-sub">&nbsp;</span>
+      </button>
+      <button type="button" class="kpi" data-kpi="lossYear">
+        <span class="kpi-label">Loss in <span id="kpi-year-label">2024</span></span>
+        <span class="kpi-value" id="kpi-lossYear">—</span>
+        <span class="kpi-sub" id="kpi-lossYear-sub">&nbsp;</span>
+      </button>
+      <button type="button" class="kpi" data-kpi="lossCum">
+        <span class="kpi-label">Cumulative loss <span id="kpi-cum-label">2001–2024</span></span>
+        <span class="kpi-value" id="kpi-lossCum">—</span>
+        <span class="kpi-sub" id="kpi-lossCum-sub">&nbsp;</span>
+      </button>
+      <button type="button" class="kpi" data-kpi="alerts90">
+        <span class="kpi-label">Unconfirmed alerts, last 90 days</span>
+        <span class="kpi-value" id="kpi-alerts90">—</span>
+        <span class="kpi-sub" id="kpi-alerts90-sub">&nbsp;</span>
+      </button>
+    </section>
+
+    <div class="grid">
+      <section class="panel map-panel" aria-labelledby="map-title">
+        <div class="panel-head">
+          <h2 id="map-title">Loss cells and alerts</h2>
+          <span class="panel-note">Synthetic grid cells · invented geometry</span>
+        </div>
+        <div id="map" role="region" aria-label="Map of synthetic loss cells and alerts. The same information is in the chart and table."></div>
+        <div class="legend" aria-label="Map legend">
+          <div class="legend-row">
+            <span class="legend-title">Loss year</span>
+            <span class="ramp" id="legend-ramp" aria-hidden="true"></span>
+            <span class="ramp-labels"><span id="legend-from">2001</span><span id="legend-to">2024</span></span>
+          </div>
+          <div class="legend-row">
+            <span class="swatch swatch-cover" aria-hidden="true"></span> Tree cover (no loss in range)
+            <span class="swatch swatch-core" aria-hidden="true"></span> Core zone outline
+          </div>
+          <div class="legend-row">
+            <span class="dot dot-new" aria-hidden="true"></span> New alert
+            <span class="dot dot-verified" aria-hidden="true"></span> Verified
+            <span class="dot dot-fp" aria-hidden="true"></span> False positive
+          </div>
+        </div>
+      </section>
+
+      <section class="panel chart-panel" aria-labelledby="chart-title">
+        <div class="panel-head">
+          <h2 id="chart-title">Annual tree cover loss (ha)</h2>
+          <span class="panel-note">Select a bar for its audit trail</span>
+        </div>
+        <div class="chart-wrap"><canvas id="chart" role="img" aria-label="Bar chart of annual tree cover loss in hectares"></canvas></div>
+        <p class="chart-caption"><span class="hatch-swatch" aria-hidden="true"></span> Shaded band: method change – trends not comparable across it. Grey bars are outside the selected year range.</p>
+        <details class="data-table">
+          <summary>Show chart data as a table</summary>
+          <table><thead><tr><th scope="col">Year</th><th scope="col">Loss (ha)</th><th scope="col">% of 2000 cover</th></tr></thead><tbody id="chart-table"></tbody></table>
+        </details>
+      </section>
+    </div>
+
+    <section class="panel table-panel" aria-labelledby="alerts-title">
+      <div class="panel-head">
+        <h2 id="alerts-title">Alerts</h2>
+        <span class="panel-note" id="alerts-count" aria-live="polite"></span>
+      </div>
+      <div class="table-scroll" tabindex="0" aria-label="Alerts table, scrollable">
+        <table class="alerts">
+          <thead>
+            <tr>
+              <th scope="col">Alert ID</th><th scope="col">Date</th><th scope="col">Zone</th>
+              <th scope="col">Confidence</th><th scope="col" class="num">Area (ha)</th>
+              <th scope="col">Status</th><th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="alerts-body"></tbody>
+        </table>
+      </div>
+      <p class="panel-note">Status changes are kept in this browser tab only (no backend).</p>
+    </section>
+  </main>
+
+  <footer class="caveats">
+    <h2>Caveats</h2>
+    <ul>
+      <li><strong>Tree cover loss is not deforestation.</strong> Loss means canopy removal from any cause (including fire, storms, or managed cutting), and it may be temporary.</li>
+      <li><strong>Alerts are unconfirmed</strong> until verified on the ground or with imagery. "New" alerts may be false positives.</li>
+      <li>Annual figures before and after the method change are not directly comparable.</li>
+      <li>All data, geometry and the area "Demo PA Alpha" are <strong>synthetic and invented</strong>. Areas are summed from synthetic per-cell hectare values.</li>
+    </ul>
+    <p class="attribution">Basemap © OpenFreeMap, © OpenMapTiles, data © OpenStreetMap contributors (labels hidden).</p>
+  </footer>
+
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="drawer-inner">
+      <div class="drawer-head">
+        <h2 id="drawer-title">Audit trail</h2>
+        <button type="button" class="drawer-close" id="drawer-close" aria-label="Close audit drawer">✕</button>
+      </div>
+      <p class="drawer-synthetic">SYNTHETIC DATA – ILLUSTRATIVE ONLY</p>
+      <dl id="drawer-body"></dl>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <script src="vendor/maplibre-gl.js"></script>
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
